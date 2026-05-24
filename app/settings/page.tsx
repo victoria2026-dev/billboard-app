@@ -105,7 +105,7 @@ export default function SettingsPage() {
           <h2 className="text-sm font-semibold text-foreground">Demo Data</h2>
           <div className="bg-card border border-border rounded-xl shadow-sm p-5 space-y-3">
             <p className="text-sm text-muted-foreground">
-              Reset all localStorage data to the original 12 seed records and 7 users. Useful after review sessions.
+              Reset all localStorage data to the original seed data — 3 Big Ideas, 9 Content Assets, 22 Tasks, and 7 users. Useful after review sessions.
             </p>
             <AlertDialog>
               <AlertDialogTrigger asChild>
@@ -117,7 +117,7 @@ export default function SettingsPage() {
                 <AlertDialogHeader>
                   <AlertDialogTitle>Reset demo data?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This will wipe all existing records, assets, and users, then restore the original 12 seed records.
+                    This will wipe all existing Big Ideas, Content Assets, Tasks, and users, then restore the original seed data.
                     This cannot be undone.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
