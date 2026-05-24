@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(vercel-plugin:nextjs)",
+      "Skill(vercel-plugin:nextjs:*)",
+      "Skill(vercel-plugin:workflow)",
+      "Skill(vercel-plugin:workflow:*)",
+      "Bash(npx create-next-app@14 . --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --use-npm)",
+      "Skill(vercel-plugin:shadcn)",
+      "Skill(vercel-plugin:shadcn:*)",
+      "Read(//private/tmp/**)",
+      "Bash(npx create-next-app@14 billboard --typescript --tailwind --eslint --app --no-src-dir --import-alias \"@/*\" --use-npm)"
+    ]
+  }
+}
