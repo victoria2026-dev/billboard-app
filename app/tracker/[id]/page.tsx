@@ -171,8 +171,8 @@ export default function RecordDetailPage() {
                 </div>
                 {record.order_reference && (
                   <div>
-                    <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Order Ref</p>
-                    <p className="text-sm mt-1">{record.order_reference}</p>
+                    <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">Content ID</p>
+                    <p className="text-sm mt-1 font-mono">{record.order_reference}</p>
                   </div>
                 )}
                 {record.stage_completed_at && (

@@ -7,7 +7,7 @@ import { StageBadge } from "./stage-badge"
 import { ContentFilters, type FilterState } from "./content-filters"
 import { useMockUser } from "@/context/mock-user-context"
 import storage from "@/lib/storage"
-import { relativeTime, getInitials } from "@/lib/utils"
+import { relativeTime, getInitials, getStageAssignee } from "@/lib/utils"
 import type { ContentRecord, User } from "@/types"
 
 const CONTENT_TYPE_LABELS: Record<string, string> = {
@@ -51,7 +51,7 @@ export function ContentTable() {
     if (r.deleted) return false
     if (filters.view === "active" && r.stage === "published") return false
     if (filters.view === "published" && r.stage !== "published") return false
-    if (filters.assignee && r.assignee_id !== filters.assignee) return false
+    if (filters.assignee && getStageAssignee(r, r.stage) !== filters.assignee) return false
     if (filters.stage && r.stage !== filters.stage) return false
     if (filters.contentType && r.content_type !== filters.contentType) return false
     if (filters.platform && !r.platforms.includes(filters.platform as ContentRecord["platforms"][number])) return false
@@ -60,7 +60,7 @@ export function ContentTable() {
 
   const canEdit = (record: ContentRecord) => {
     if (mockUser.role === "leadership") return false
-    if (mockUser.role === "creator") return record.assignee_id === mockUser.id
+    if (mockUser.role === "creator") return getStageAssignee(record, record.stage) === mockUser.id
     return true
   }
 
@@ -83,7 +83,7 @@ export function ContentTable() {
                   <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground whitespace-nowrap">Assignee</th>
                   <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground whitespace-nowrap">Stage</th>
                   <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground whitespace-nowrap">Platforms</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground whitespace-nowrap">Order Ref</th>
+                  <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground whitespace-nowrap">Content ID</th>
                   <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground whitespace-nowrap">Updated</th>
                   <th className="px-4 py-3" />
                 </tr>
@@ -108,7 +108,7 @@ export function ContentTable() {
                       <span className="text-xs text-muted-foreground">{CONTENT_TYPE_LABELS[record.content_type]}</span>
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      <AssigneeChip user={userMap[record.assignee_id]} />
+                      <AssigneeChip user={userMap[getStageAssignee(record, record.stage)]} />
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <StageBadge stage={record.stage} />

@@ -1,6 +1,6 @@
-import type { ContentRecord, User } from "@/types"
+import type { ContentRecord, Stage, User } from "@/types"
+import { getStageAssignee } from "@/lib/utils"
 
-type Stage = ContentRecord["stage"]
 const STAGES: Stage[] = ["research", "scripting", "voiceover", "editing", "published"]
 
 interface OutputTableProps {
@@ -12,13 +12,18 @@ export function OutputTable({ records, users }: OutputTableProps) {
   const active = records.filter((r) => !r.deleted)
 
   const rows = users
-    .filter((u) => u.role === "creator" || u.role === "lead")
+    .filter((u) => u.role === "creator")
     .map((user) => {
-      const userRecords = active.filter((r) => r.assignee_id === user.id)
+      // Count records where this user is the assignee for each specific stage
       const counts = Object.fromEntries(
-        STAGES.map((s) => [s, userRecords.filter((r) => r.stage === s).length])
+        STAGES.map((s) => [
+          s,
+          active.filter((r) => r.stage === s && getStageAssignee(r, s) === user.id).length,
+        ])
       ) as Record<Stage, number>
-      const total = userRecords.length
+      const total = active.filter((r) =>
+        STAGES.some((s) => r.stage === s && getStageAssignee(r, s) === user.id)
+      ).length
       return { user, counts, total }
     })
 

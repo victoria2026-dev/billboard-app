@@ -47,7 +47,7 @@ export default function LeadershipPage() {
   const activeMembers = new Set(active.map((r) => r.assignee_id)).size
 
   const chartData = users
-    .filter((u) => u.role === "creator" || u.role === "lead")
+    .filter((u) => u.role === "creator")
     .map((u, i) => ({
       name: u.display_name,
       count: active.filter((r) => r.assignee_id === u.id).length,

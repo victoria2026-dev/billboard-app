@@ -9,12 +9,17 @@ export interface User {
   created_at: string
 }
 
+export type Stage = "research" | "scripting" | "voiceover" | "editing" | "published"
+
 export interface ContentRecord {
   id: string
   title: string
   content_type: "short_video" | "long_video" | "photo_set" | "written_post" | "other"
+  /** Primary/default assignee — used as fallback when no stage-specific assignee is set */
   assignee_id: string
-  stage: "research" | "scripting" | "voiceover" | "editing" | "published"
+  /** Per-stage assignee overrides. Omit a stage to fall back to assignee_id. */
+  stage_assignees?: Partial<Record<Stage, string>>
+  stage: Stage
   stage_completed_at: string | null
   platforms: Array<"youtube" | "tiktok" | "instagram" | "lark" | "internal" | "other">
   order_reference: string | null

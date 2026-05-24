@@ -39,8 +39,15 @@ const schema = z.object({
   stage_completed_at: z.string().nullable(),
   planned_publish_date: z.string().nullable(),
   platforms: z.array(z.enum(PLATFORMS)).min(1, "Select at least one platform"),
-  order_reference: z.string().nullable(),
+  content_id: z.string().nullable(),
   notes: z.string().nullable(),
+  stage_assignees: z.object({
+    research:  z.string().optional(),
+    scripting: z.string().optional(),
+    voiceover: z.string().optional(),
+    editing:   z.string().optional(),
+    published: z.string().optional(),
+  }).optional(),
 })
 
 type FormValues = z.infer<typeof schema>
@@ -49,10 +56,41 @@ interface ContentFormProps {
   record?: ContentRecord
 }
 
+type StageAssigneeValues = { research?: string; scripting?: string; voiceover?: string; editing?: string; published?: string }
+
+function buildStageAssignees(raw: StageAssigneeValues | undefined): Record<string, string> | undefined {
+  if (!raw) return undefined
+  const result: Record<string, string> = {}
+  for (const [stage, userId] of Object.entries(raw)) {
+    if (userId) result[stage] = userId
+  }
+  return Object.keys(result).length > 0 ? result : undefined
+}
+
+function generateContentId(): string {
+  const year = new Date().getFullYear().toString().slice(-2)
+  const prefix = `DC-${year}`
+  const existing = storage.getRecords()
+    .map((r) => r.order_reference)
+    .filter((ref): ref is string => typeof ref === "string" && ref.startsWith(prefix))
+    .map((ref) => parseInt(ref.slice(prefix.length), 10))
+    .filter((n) => !isNaN(n))
+  const maxSerial = existing.length > 0 ? Math.max(...existing) : 0
+  return `${prefix}${String(maxSerial + 1).padStart(4, "0")}`
+}
+
 export function ContentForm({ record }: ContentFormProps) {
   const { mockUser } = useMockUser()
   const router = useRouter()
   const isEdit = !!record
+
+  const assignableUsers = mockUser.role === "creator"
+    ? MOCK_USERS.filter((u) => u.id === mockUser.id)
+    : MOCK_USERS.filter((u) => u.role === "creator" || u.role === "lead")
+
+  const defaultAssigneeId = mockUser.role === "creator"
+    ? mockUser.id
+    : (assignableUsers[0]?.id ?? "")
 
   const { register, handleSubmit, control, watch, setValue, formState: { errors } } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -65,27 +103,31 @@ export function ContentForm({ record }: ContentFormProps) {
           stage_completed_at: record.stage_completed_at,
           planned_publish_date: record.planned_publish_date ?? "",
           platforms: record.platforms,
-          order_reference: record.order_reference ?? "",
+          content_id: record.order_reference ?? "",
           notes: record.notes ?? "",
+          stage_assignees: {
+            research:  record.stage_assignees?.research  ?? "",
+            scripting: record.stage_assignees?.scripting ?? "",
+            voiceover: record.stage_assignees?.voiceover ?? "",
+            editing:   record.stage_assignees?.editing   ?? "",
+            published: record.stage_assignees?.published ?? "",
+          },
         }
       : {
           title: "",
           content_type: "short_video",
-          assignee_id: mockUser.role === "creator" ? mockUser.id : "",
+          assignee_id: defaultAssigneeId,
           stage: "research",
           stage_completed_at: null,
           planned_publish_date: "",
           platforms: [],
-          order_reference: "",
+          content_id: "",
           notes: "",
+          stage_assignees: { research: "", scripting: "", voiceover: "", editing: "", published: "" },
         },
   })
 
   const watchedPlatforms = watch("platforms")
-
-  const assignableUsers = mockUser.role === "creator"
-    ? MOCK_USERS.filter((u) => u.id === mockUser.id)
-    : MOCK_USERS.filter((u) => u.role === "creator" || u.role === "lead")
 
   const canEditStageDate = mockUser.role === "lead" || mockUser.role === "admin"
 
@@ -100,12 +142,13 @@ export function ContentForm({ record }: ContentFormProps) {
       const updated: ContentRecord = {
         ...record,
         ...values,
-        order_reference: values.order_reference || null,
+        order_reference: values.content_id || record.order_reference || null,
         notes: values.notes || null,
         planned_publish_date: values.planned_publish_date || null,
         stage_completed_at: stageChanged
           ? (newStageOrder > prevStageOrder ? now : null)
           : record.stage_completed_at,
+        stage_assignees: buildStageAssignees(values.stage_assignees),
         updated_at: now,
       }
       storage.saveRecord(updated)
@@ -115,10 +158,11 @@ export function ContentForm({ record }: ContentFormProps) {
       const newRecord: ContentRecord = {
         id: generateId("rec"),
         ...values,
-        order_reference: values.order_reference || null,
+        order_reference: values.content_id || generateContentId(),
         notes: values.notes || null,
         planned_publish_date: values.planned_publish_date || null,
         stage_completed_at: values.stage === "published" ? now : null,
+        stage_assignees: buildStageAssignees(values.stage_assignees),
         created_by: mockUser.id,
         created_at: now,
         updated_at: now,
@@ -130,8 +174,17 @@ export function ContentForm({ record }: ContentFormProps) {
     }
   }
 
+  const hasErrors = Object.keys(errors).length > 0
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 max-w-2xl">
+      {/* Error summary */}
+      {hasErrors && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          Please fill in all required fields before saving.
+        </div>
+      )}
+
       {/* Title */}
       <div className="space-y-1.5">
         <Label htmlFor="title">Title</Label>
@@ -262,11 +315,45 @@ export function ContentForm({ record }: ContentFormProps) {
         {errors.platforms && <p className="text-xs text-destructive">{errors.platforms.message}</p>}
       </div>
 
-      {/* Order Reference */}
+      {/* Content ID */}
       <div className="space-y-1.5">
-        <Label htmlFor="order_reference">Order / Product Reference <span className="text-muted-foreground">(optional)</span></Label>
-        <Input id="order_reference" {...register("order_reference")} placeholder="e.g. ORD-2024-001" data-testid="input-order-ref" />
+        <Label htmlFor="content_id">Content ID <span className="text-muted-foreground">(optional — auto-generated if blank)</span></Label>
+        <Input id="content_id" {...register("content_id")} placeholder="e.g. DC-260001" data-testid="input-content-id" />
       </div>
+
+      {/* Stage Assignments */}
+      {mockUser.role !== "creator" && (
+        <div className="space-y-3">
+          <div>
+            <Label>Stage Assignments <span className="text-muted-foreground">(optional)</span></Label>
+            <p className="text-xs text-muted-foreground mt-0.5">Assign different team members to specific stages. Leave blank to use the main assignee.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {(["research", "scripting", "voiceover", "editing", "published"] as const).map((stage) => (
+              <div key={stage} className="space-y-1">
+                <p className="text-xs text-muted-foreground capitalize font-medium">{stage}</p>
+                <Controller
+                  control={control}
+                  name={`stage_assignees.${stage}`}
+                  render={({ field }) => (
+                    <Select value={field.value ?? ""} onValueChange={field.onChange}>
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue placeholder="— same as assignee —" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="">— same as assignee —</SelectItem>
+                        {assignableUsers.map((u) => (
+                          <SelectItem key={u.id} value={u.id}>{u.display_name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Notes */}
       <div className="space-y-1.5">

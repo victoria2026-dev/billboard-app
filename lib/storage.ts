@@ -4,7 +4,7 @@ import type { ContentRecord, Asset, User } from "@/types"
 import { SEED_RECORDS, SEED_ASSETS, buildSeedUsers } from "./seed"
 
 // Bump this string whenever seed data changes to auto-reseed stale localStorage.
-const SEED_VERSION = "v3-planned-dates"
+const SEED_VERSION = "v5-stage-assignees"
 
 const KEYS = {
   CONTENT_RECORDS: "billboard:content_records",

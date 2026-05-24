@@ -10,8 +10,8 @@ import type { Role } from "@/types"
 const NAV_ITEMS = [
   { href: "/tracker",    label: "Tracker",   icon: Table2,       roles: ["creator", "lead", "leadership", "admin"] as Role[] },
   { href: "/calendar",   label: "Calendar",  icon: CalendarDays, roles: ["creator", "lead", "leadership", "admin"] as Role[] },
-  { href: "/dashboard",  label: "Dashboard", icon: BarChart3,    roles: ["lead", "admin"] as Role[] },
-  { href: "/leadership", label: "Leadership",icon: Crown,        roles: ["leadership", "lead", "admin"] as Role[] },
+  { href: "/dashboard",  label: "Dashboard", icon: BarChart3,    roles: ["creator", "lead", "leadership", "admin"] as Role[] },
+  { href: "/leadership", label: "Leadership",icon: Crown,        roles: ["lead", "admin"] as Role[] },
   { href: "/settings",   label: "Settings",  icon: Settings,     roles: ["creator", "lead", "leadership", "admin"] as Role[] },
 ]
 
