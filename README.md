@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Billboard — Paking Duck
+
+Billboard is an internal content operations tracker for the Paking Duck team. It gives the Head of Content and leadership real-time visibility into where every piece of content sits in the production pipeline — from research through to publish — without any manual counting or status meetings. The team logs content records here, attaches asset links, and moves records through stages as work progresses.
+
+---
 
 ## Getting Started
 
-First, run the development server:
+No environment variables required. The app runs entirely in the browser.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). You will be redirected to the Content Tracker.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Role Switcher ("Viewing as")
 
-## Learn More
+In the top-right header (desktop) or top bar (mobile), you'll see a **"Viewing as"** dropdown next to the amber **Preview mode** pill. Switch between any of the 7 team members to preview the app from their perspective:
 
-To learn more about Next.js, take a look at the following resources:
+| User | Role | Access |
+|---|---|---|
+| Victoria | Admin | Full access — all pages, edit all records |
+| Reinaldo | Lead | Dashboard, Leadership, edit all records |
+| Jason | Leadership | Read-only Leadership view |
+| Leslie | Creator | Tracker (own records only) |
+| VV | Creator | Tracker (own records only) |
+| Rivan | Creator | Tracker (own records only) |
+| Mohammad | Creator | Tracker (own records only) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The selected user persists across page refreshes via localStorage.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Resetting Demo Data
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Go to **Settings** (`/settings`) and click **"Reset to Demo Data"**. A confirmation dialog appears before wiping all localStorage content and reloading the original 12 sample records and 7 seed users. Useful for cleaning up after review sessions.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Phase 2 Migration Note
+
+This is Phase 1 — a scaffold with no backend, no auth, and no API routes. All data lives in localStorage under the `billboard:` key prefix.
+
+In Phase 2:
+- **`lib/storage.ts`** is the only file that needs replacing — swap its localStorage calls for Supabase client calls
+- **Authentication** (Lark OAuth) will be layered on top — the mock user context and role checks are already structured to accept a real auth session
+- **UI** will migrate to Lovable — the component structure and TypeScript types are designed for clean handoff
+- The `billboard:` localStorage key prefix should be left intact until migration
+
+---
+
+*Paking Duck — Internal Tool — Confidential*
+*Phase 1 Scaffold | localStorage, No Auth, No Backend*

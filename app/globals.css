@@ -1,27 +1,293 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@variant dark (&:is(.dark *));
+
+@theme {
+  /* ── Color tokens ───────────────────────────────────────────────────────── */
+  --color-background: oklch(0.97 0.005 238);
+  --color-foreground: oklch(0.22 0.025 243);
+  --color-card: oklch(1 0 0);
+  --color-card-foreground: oklch(0.22 0.025 243);
+  --color-card-border: oklch(0.914 0.007 238);
+  --color-popover: oklch(1 0 0);
+  --color-popover-foreground: oklch(0.22 0.025 243);
+  --color-primary: oklch(0.623 0.19 256);
+  --color-primary-foreground: oklch(0.98 0 0);
+  --color-secondary: oklch(0.93 0.005 238);
+  --color-secondary-foreground: oklch(0.22 0.025 243);
+  --color-muted: oklch(0.935 0.005 238);
+  --color-muted-foreground: oklch(0.50 0.012 241);
+  --color-accent: oklch(0.935 0.012 252);
+  --color-accent-foreground: oklch(0.22 0.025 243);
+  --color-destructive: oklch(0.58 0.22 27);
+  --color-destructive-foreground: oklch(0.98 0 0);
+  --color-border: oklch(0.914 0.007 238);
+  --color-input: oklch(0.878 0.008 238);
+  --color-ring: oklch(0.623 0.19 256);
+
+  /* Sidebar */
+  --color-sidebar: oklch(0.963 0.005 238);
+  --color-sidebar-foreground: oklch(0.22 0.025 243);
+  --color-sidebar-primary: oklch(0.623 0.19 256);
+  --color-sidebar-primary-foreground: oklch(0.98 0 0);
+  --color-sidebar-accent: oklch(0.935 0.015 254);
+  --color-sidebar-accent-foreground: oklch(0.22 0.025 243);
+  --color-sidebar-border: oklch(0.914 0.007 238);
+  --color-sidebar-ring: oklch(0.623 0.19 256);
+
+  /* Charts — blue, green, teal, amber, orange */
+  --color-chart-1: oklch(0.623 0.19 256);
+  --color-chart-2: oklch(0.65 0.17 160);
+  --color-chart-3: oklch(0.62 0.14 185);
+  --color-chart-4: oklch(0.78 0.16 75);
+  --color-chart-5: oklch(0.72 0.18 55);
+
+  /* Status */
+  --color-status-online: rgb(34, 197, 94);
+  --color-status-away: rgb(245, 158, 11);
+  --color-status-busy: rgb(239, 68, 68);
+  --color-status-offline: rgb(156, 163, 175);
+
+  /* ── Radius ─────────────────────────────────────────────────────────────── */
+  --radius: 0.5rem;
+  --radius-sm: calc(var(--radius) * 0.6);   /* 3 px */
+  --radius-md: calc(var(--radius) * 0.75);  /* 6 px */
+  --radius-lg: var(--radius);               /* 8 px */
+  --radius-xl: calc(var(--radius) * 1.5);   /* 12 px */
+
+  /* ── Font ───────────────────────────────────────────────────────────────── */
+  --font-sans: 'CircularStd', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
+@layer base {
+  /* ── Light-mode raw tokens ───────────────────────────────────────────────── */
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --elevate-1: rgba(0, 0, 0, 0.03);
+    --elevate-2: rgba(0, 0, 0, 0.08);
+    --button-outline: rgba(0, 0, 0, 0.10);
+    --badge-outline: rgba(0, 0, 0, 0.05);
+    --shadow-sm: 0 1px 3px 0 rgba(0,0,0,.06), 0 1px 2px -1px rgba(0,0,0,.04);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,.06), 0 2px 4px -2px rgba(0,0,0,.04);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.06), 0 4px 6px -4px rgba(0,0,0,.04);
   }
+
+  /* ── Dark mode ──────────────────────────────────────────────────────────── */
+  .dark {
+    /* Color overrides */
+    --color-background: oklch(0.135 0.012 248);
+    --color-foreground: oklch(0.97 0.008 212);
+    --color-card: oklch(0.163 0.012 248);
+    --color-card-foreground: oklch(0.97 0.008 212);
+    --color-card-border: oklch(0.22 0.01 240);
+    --color-popover: oklch(0.163 0.012 248);
+    --color-popover-foreground: oklch(0.97 0.008 212);
+    --color-primary: oklch(0.623 0.19 256);
+    --color-primary-foreground: oklch(0.98 0 0);
+    --color-secondary: oklch(0.22 0.01 240);
+    --color-secondary-foreground: oklch(0.97 0.008 212);
+    --color-muted: oklch(0.21 0.01 240);
+    --color-muted-foreground: oklch(0.63 0.02 230);
+    --color-accent: oklch(0.22 0.018 248);
+    --color-accent-foreground: oklch(0.97 0.008 212);
+    --color-destructive: oklch(0.704 0.191 22.216);
+    --color-destructive-foreground: oklch(0.98 0 0);
+    --color-border: oklch(0.22 0.01 240);
+    --color-input: oklch(0.25 0.01 240);
+    --color-ring: oklch(0.623 0.19 256);
+    --color-sidebar: oklch(0.145 0.012 248);
+    --color-sidebar-foreground: oklch(0.97 0.008 212);
+    --color-sidebar-accent: oklch(0.22 0.018 255);
+    --color-sidebar-accent-foreground: oklch(0.97 0.008 212);
+    --color-sidebar-border: oklch(0.22 0.01 240);
+
+    /* Interaction tokens — mirror with white */
+    --elevate-1: rgba(255, 255, 255, 0.04);
+    --elevate-2: rgba(255, 255, 255, 0.09);
+    --button-outline: rgba(255, 255, 255, 0.10);
+    --badge-outline: rgba(255, 255, 255, 0.05);
+
+    /* Shadows flatten in dark mode */
+    --shadow-sm: 0px 2px 0px hsl(0 0% 0% / 0);
+    --shadow-md: 0px 2px 0px hsl(0 0% 0% / 0);
+    --shadow-lg: 0px 2px 0px hsl(0 0% 0% / 0);
+  }
+
+  /* ── Reset ──────────────────────────────────────────────────────────────── */
+  * {
+    border-color: var(--color-border);
+  }
+
+  /* ── Global typography ──────────────────────────────────────────────────── */
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1 { font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; letter-spacing: -0.025em; }
+  h2 { font-size: 1.5rem;   line-height: 2rem;    font-weight: 600; letter-spacing: -0.025em; }
+  h3 { font-size: 1.25rem;  line-height: 1.75rem; font-weight: 600; letter-spacing: -0.025em; }
+  h4 { font-size: 1.125rem; line-height: 1.5rem;  font-weight: 600; letter-spacing: -0.025em; }
+  h5, h6 { font-weight: 600; letter-spacing: -0.025em; }
+
+  p, li, a, label {
+    letter-spacing: -0.006em;
+  }
+
+  .text-sm { letter-spacing: -0.003em; }
+  .text-xs, small { letter-spacing: 0; }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+/* ── CircularStd ────────────────────────────────────────────────────────── */
+@font-face {
+  font-family: 'CircularStd';
+  src: url('/fonts/CircularStd-Book.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'CircularStd';
+  src: url('/fonts/CircularStd-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'CircularStd';
+  src: url('/fonts/CircularStd-Medium.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'CircularStd';
+  src: url('/fonts/CircularStd-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
 }
 
+/* ── Elevation system ───────────────────────────────────────────────────── */
 @layer utilities {
+  /* hover-elevate: subtle overlay on hover */
+  .hover-elevate {
+    position: relative;
+  }
+  .hover-elevate::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: transparent;
+    transition: background 150ms ease;
+    pointer-events: none;
+  }
+  .hover-elevate:hover::after {
+    background: var(--elevate-1);
+  }
+
+  /* active-elevate-2: deeper overlay on :active */
+  .active-elevate-2 {
+    position: relative;
+  }
+  .active-elevate-2::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: transparent;
+    transition: background 100ms ease;
+    pointer-events: none;
+  }
+  .active-elevate-2:active::after {
+    background: var(--elevate-2);
+  }
+
+  /* toggle-elevate / toggle-elevated: persistent "on" state overlay */
+  .toggle-elevate {
+    position: relative;
+  }
+  .toggle-elevate::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: transparent;
+    pointer-events: none;
+  }
+  .toggle-elevate.toggle-elevated::before,
+  .toggle-elevate[data-state='on']::before {
+    background: var(--elevate-2);
+  }
+
+  /* opt-out of hover-elevate on children */
+  .no-default-hover-elevate::after {
+    display: none !important;
+  }
+
+  /* scrollbar-hide: completely hide scrollbars */
+  .scrollbar-hide {
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* ── Scrollbar: invisible until hover ───────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 99px;
+  transition: background 200ms ease;
+}
+*:hover::-webkit-scrollbar-thumb { background: oklch(0.50 0.012 240 / 0.25); }
+*:hover::-webkit-scrollbar-thumb:hover { background: oklch(0.50 0.012 240 / 0.40); }
+
+/* ── Animations ─────────────────────────────────────────────────────────── */
+@keyframes chat-bubble {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)  scale(1); }
+}
+@keyframes slide-left {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes loader-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30%            { transform: translateY(-4px); }
+}
+
+@layer utilities {
+  .animate-chat-bubble  { animation: chat-bubble  0.4s ease-out both; }
+  .animate-slide-left   { animation: slide-left   0.35s ease-out both; }
+  .animate-slide-left-delay-1 { animation: slide-left 0.35s 0.05s ease-out both; }
+  .animate-slide-left-delay-2 { animation: slide-left 0.35s 0.10s ease-out both; }
+  .animate-fade-up      { animation: fade-up      0.3s ease-out both; }
+  .animate-fade-up-delay-1 { animation: fade-up  0.3s 0.05s ease-out both; }
+  .animate-fade-up-delay-2 { animation: fade-up  0.3s 0.10s ease-out both; }
+  .animate-fade-up-delay-3 { animation: fade-up  0.3s 0.15s ease-out both; }
+  .animate-loader-spin  { animation: loader-spin  1.2s linear infinite; }
+
+  .typing-dot-1 { animation: typing-bounce 1.2s 0.0s ease-in-out infinite; }
+  .typing-dot-2 { animation: typing-bounce 1.2s 0.2s ease-in-out infinite; }
+  .typing-dot-3 { animation: typing-bounce 1.2s 0.4s ease-in-out infinite; }
 }
